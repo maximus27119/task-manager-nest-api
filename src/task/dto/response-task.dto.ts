@@ -1,6 +1,8 @@
 export type ResponseTaskDto = {
-  id: number;
+  id: string;
   description: string;
   completed: boolean;
-  ownerId: number;
+  ownerId: string;
+  createdAt: Date;
+  updatedAt: Date;
 };

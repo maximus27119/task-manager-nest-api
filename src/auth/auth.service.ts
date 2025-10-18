@@ -3,6 +3,8 @@ import { UserService } from 'src/user/user.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { AccessTokenDto } from './dto/access-token.dto';
+import { SignUpDto } from './dto/sign-up.dto';
+import { SignInDto } from './dto/sign-in.dto';
 
 @Injectable()
 export class AuthService {
@@ -10,33 +12,43 @@ export class AuthService {
   constructor(
     private usersService: UserService,
     private jwtService: JwtService,
-  ) {
-    this.userId = 5;
+  ) {}
+
+  async signIn(signInDto: SignInDto): Promise<AccessTokenDto> {
+    const { email, password } = signInDto;
+
+    const user = await this.usersService.findByEmail(email);
+
+    if (!user) {
+      throw new UnauthorizedException();
+    }
+
+    const isAuthenticated: boolean = await bcrypt.compare(user.password, password);
+
+    if (!isAuthenticated) {
+      throw new UnauthorizedException();
+    }
+
+    return this.generateToken(user.id, user.email);
   }
 
-  async signIn(username: string, password: string): Promise<AccessTokenDto> {
-    const user = this.usersService.findOne(username);
+  async singUp(signUpDto: SignUpDto): Promise<AccessTokenDto> {
+    const { email, name, password, age, avatar } = signUpDto;
 
-    const isAuthenticated = user?.password && !(await bcrypt.compare(user.password, password));
-
-    if (!isAuthenticated) throw new UnauthorizedException();
-
-    return this.generateToken(user.userId, user.username);
-  }
-
-  async singUp(username: string, password: string): Promise<AccessTokenDto> {
     const saltRounds = Number(process.env.HASH_SALT_ROUNDS) || 10;
     const hashedPassword = await bcrypt.hash(password, saltRounds);
 
-    const user = this.usersService.createUser({
-      userId: this.userId++,
-      username,
+    const newUser = await this.usersService.createUser({
+      email,
+      name,
       password: hashedPassword,
+      age,
+      avatar,
     });
-    return this.generateToken(user.userId, user.username);
+    return this.generateToken(newUser.id, newUser.name);
   }
 
-  private async generateToken(userId: number, username: string) {
+  private async generateToken(userId: string, username: string) {
     const payload = { sub: userId, username };
     return {
       access_token: await this.jwtService.signAsync(payload),

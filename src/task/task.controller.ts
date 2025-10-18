@@ -1,6 +1,5 @@
-import { Controller, Post, Body, Get, Param, Put, Delete } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, Delete, Patch } from '@nestjs/common';
 import { TaskService } from './task.service';
-// import { Prisma } from '@prisma/client';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { ResponseTaskDto } from './dto/response-task.dto';
@@ -10,31 +9,27 @@ export class TaskController {
   constructor(private taskService: TaskService) {}
 
   @Post()
-  // async createTask(@Body() data: Prisma.TaskCreateInput) {
-  createTask(@Body() data: CreateTaskDto) {
+  createTask(@Body() data: CreateTaskDto): Promise<ResponseTaskDto> {
     return this.taskService.createTask(data);
   }
 
   @Get()
-  findAllTasks(): ResponseTaskDto[] | undefined {
+  findAllTasks(): Promise<ResponseTaskDto[] | null> {
     return this.taskService.findAllTasks();
   }
 
   @Get(':id')
-  // async findTaskById(@Param('id') id: string): ResponseTaskDto {
-  findTasksByOwnerId(@Param('id') id: string): ResponseTaskDto[] | undefined {
-    return this.taskService.findTaskByOwnerId(id);
+  findTaskById(@Param('id') id: string): Promise<ResponseTaskDto | null> {
+    return this.taskService.findTaskById(id);
   }
 
-  @Put(':id')
-  // async updateTask(@Param('id') id: string, @Body() data: Prisma.TaskUpdateInput) {
-  updateTask(@Param('id') id: string, @Body() data: UpdateTaskDto) {
+  @Patch(':id')
+  updateTask(@Param('id') id: string, @Body() data: UpdateTaskDto): Promise<ResponseTaskDto> {
     return this.taskService.updateTask(id, data);
   }
 
   @Delete(':id')
-  // async deleteTask(@Param('id') id: string) {
-  deleteTask(@Param('id') id: string): ResponseTaskDto {
+  deleteTask(@Param('id') id: string): Promise<ResponseTaskDto> {
     return this.taskService.deleteTask(id);
   }
 }

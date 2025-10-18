@@ -1,5 +1,7 @@
 export type CreateUserDto = {
-  userId: number;
-  username: string;
+  name: string;
+  email: string;
   password: string;
+  age?: number;
+  avatar?: Uint8Array<ArrayBufferLike> | null;
 };
