@@ -23,7 +23,7 @@ export class AuthService {
       throw new UnauthorizedException();
     }
 
-    const isAuthenticated: boolean = await bcrypt.compare(user.password, password);
+    const isAuthenticated: boolean = await bcrypt.compare(password, user.password);
 
     if (!isAuthenticated) {
       throw new UnauthorizedException();
